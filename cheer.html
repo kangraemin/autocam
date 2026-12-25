@@ -57,17 +57,19 @@
 const q = new URLSearchParams(location.hash.slice(1)), $ = id => document.getElementById(id);
 const g = (k, d) => q.get(k) || d;
 const a = g('a', '수원시'), b = g('b', '성남시'), ta = g('ta', 'A팀'), tb = g('tb', 'B팀');
+// 주소에 담긴 값은 누구든 바꿀 수 있어서 HTML 로 넣기 전에 반드시 이스케이프한다
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 $('city').textContent = `${a} · ${b} 응원 링크`;
 $('title').textContent = `${a} 대 ${b}`;
 $('ev').textContent = g('e', '경기');
-$('ta').innerHTML = `${ta}<small>${a}</small>`; $('tb').innerHTML = `${tb}<small>${b}</small>`;
+$('ta').innerHTML = `${esc(ta)}<small>${esc(a)}</small>`; $('tb').innerHTML = `${esc(tb)}<small>${esc(b)}</small>`;
 $('score').textContent = g('s', '0-0').replace('-', ' : ');
 const v = q.get('v');
 if (v && /^samples\/[\w-]+\.mp4$/.test(v)) $('clipBox').innerHTML = `<video class="clip" src="${v}" autoplay muted loop playsinline controls></video><div class="cliplab">득점 하이라이트 (무인 캠 세로 클립)</div>`;
 const goals = (q.get('g') || '').split(',').filter(Boolean);
 let sa = 0, sb = 0;
-$('goals').innerHTML = goals.length ? goals.map(x => { const A = x[0] === 'A'; A ? sa++ : sb++; return `<li><span>${A ? ta : tb} 득점</span><b>${fmt(+x.slice(1))} · ${sa}:${sb}</b></li>`; }).join('') : '<li>아직 득점 기록이 없습니다</li>';
+$('goals').innerHTML = goals.length ? goals.map(x => { const A = x[0] === 'A'; A ? sa++ : sb++; return `<li><span>${esc(A ? ta : tb)} 득점</span><b>${fmt(+x.slice(1))} · ${sa}:${sb}</b></li>`; }).join('') : '<li>아직 득점 기록이 없습니다</li>';
 let c = [0, 0];
 $('ca').textContent = `${a} 응원`; $('cb').textContent = `${b} 응원`;
 $('ca').onclick = () => { c[0]++; $('cnt').textContent = c.join(' : '); };
